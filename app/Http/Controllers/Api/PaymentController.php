@@ -33,9 +33,9 @@ class PaymentController extends Controller
         return $this->errorResponse('Unauthorized access to this booking.', 403);
     }
 
-    // 2. Prevent payment if already confirmed
-    if ($booking->status === BookingStatus::CONFIRMED->value) {
-        return $this->errorResponse('This booking is already paid and confirmed.', 400);
+    // 2. Only pending bookings can be paid
+    if (! $booking->isPayable()) {
+        return $this->errorResponse('This booking can no longer be paid.', 400);
     }
 
     // 3. Ensure User Billing Profile is Complete
