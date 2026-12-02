@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Services\PaymobService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PaymentController extends Controller
 {
@@ -22,6 +23,8 @@ class PaymentController extends Controller
     //Execute the three steps (Auth -> Order -> Payment Key).
     public function checkout(Request $request, Booking $booking)
     {
+        Gate::authorize('pay', $booking);
+        
         // Only pending bookings can be paid
     if (! $booking->isPayable()) {
         return redirect()->route('listingcars')->with('error', 'This booking can no longer be paid.');
