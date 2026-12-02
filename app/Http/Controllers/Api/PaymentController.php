@@ -27,60 +27,42 @@ class PaymentController extends Controller
      * Initiate payment for a booking
      */
     public function pay(Request $request, Booking $booking): JsonResponse
-{
-    // 1. Authorization check
-    if ($booking->user_id !== $request->user()->id) {
-        return $this->errorResponse('Unauthorized access to this booking.', 403);
-    }
+    {
+        // 1. Authorization check
+        if ($booking->user_id !== $request->user()->id) {
+            return $this->errorResponse('Unauthorized access to this booking.', 403);
+        }
 
-    // 2. Only pending bookings can be paid
-    if (! $booking->isPayable()) {
-        return $this->errorResponse('This booking can no longer be paid.', 400);
-    }
+        // 2. Only pending bookings can be paid
+        if (! $booking->isPayable()) {
+            return $this->errorResponse('This booking can no longer be paid.', 400);
+        }
 
-    // 3. Ensure User Billing Profile is Complete
-    $user = $request->user();
-    if (empty($user->phone) || empty($user->full_name)) {
-        return $this->errorResponse('Please complete your neccessary profile data before proceeding to payment.', 422);
-    }
+        // 3. Ensure User Billing Profile is Complete
+        $user = $request->user();
+        if (empty($user->phone) || empty($user->full_name)) {
+            return $this->errorResponse('Please complete your neccessary profile data before proceeding to payment.', 422);
+        }
 
-    try {
-        $paymentData = $this->paymobService->getCheckoutDetails($booking);
+        try {
+            $paymentData = $this->paymobService->getCheckoutDetails($booking);
 
-        return $this->successResponse(
-            $paymentData,
-            'Payment link generated successfully.'
-        );
-    } catch (Exception $e) {
-        // Return a 500 error if any issue occurs while connecting to Paymob
-        return $this->errorResponse($e->getMessage(), 500);
+            return $this->successResponse(
+                $paymentData,
+                'Payment link generated successfully.'
+            );
+        } catch (Exception $e) {
+            // Return a 500 error if any issue occurs while connecting to Paymob
+            return $this->errorResponse($e->getMessage(), 500);
+        }
     }
-}
 
     /**
      * Handle Paymob Callback / Webhook
      */
     public function callback(Request $request): JsonResponse
     {
-        $hmacKeys = [
-            'amount_cents', 'created_at', 'currency', 'error_occured',
-            'has_parent_transaction', 'id', 'integration_id', 'is_3d_secure',
-            'is_auth', 'is_capture', 'is_refunded', 'is_standalone_payment',
-            'is_voided', 'order', 'owner', 'pending', 'source_data_pan',
-            'source_data_sub_type', 'source_data_type', 'success',
-        ];
-
-        // 2. Concatenate the values of these keys in the exact order into a single string
-        $connectedString = '';
-        foreach ($hmacKeys as $key) {
-            $connectedString .= $request->query($key);
-        }
-
-        // 3. Hash the concatenated string using SHA512 with the Paymob HMAC Secret
-        $hashedSecret = hash_hmac('sha512', $connectedString, config('services.paymob.hmac_secret'));
-
-        // Compare calculated hash with query HMAC to verify request origin
-        if ($hashedSecret !== $request->query('hmac')) {
+        if (! $this->paymobService->isValidCallback($request->query())) {
             return $this->errorResponse('Untrusted operation (HMAC Mismatch).', 400);
         }
 

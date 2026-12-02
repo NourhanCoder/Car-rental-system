@@ -8,6 +8,28 @@ use Exception;
 
 class PaymobService
 {
+    private const HMAC_KEYS = [
+        'amount_cents',
+        'created_at',
+        'currency',
+        'error_occured',
+        'has_parent_transaction',
+        'id',
+        'integration_id',
+        'is_3d_secure',
+        'is_auth',
+        'is_capture',
+        'is_refunded',
+        'is_standalone_payment',
+        'is_voided',
+        'order',
+        'owner',
+        'pending',
+        'source_data_pan',
+        'source_data_sub_type',
+        'source_data_type',
+        'success',
+    ];
     protected string $baseUrl;
     protected string $apiKey;
     protected string $integrationId;
@@ -128,10 +150,10 @@ class PaymobService
         $authToken = $this->getAuthToken();
 
         // 2. Check if an Order ID exists for the booking; if not, create a new one and save it to the database
-        if(!$booking->paymob_order_id) {
+        if (!$booking->paymob_order_id) {
             $paymobOrderId = $this->createOrder($authToken, $booking);
             $booking->update(['paymob_order_id' => $paymobOrderId]);
-        }else{
+        } else {
             $paymobOrderId = $booking->paymob_order_id;
         }
         // 3. Generate the customer's payment key token
@@ -144,7 +166,7 @@ class PaymobService
      */
     public function checkout(Booking $booking): string
     {
-       $paymentToken = $this->generatePaymentToken($booking);
+        $paymentToken = $this->generatePaymentToken($booking);
 
         return "https://accept.paymob.com/api/acceptance/iframes/{$this->iframeId}?payment_token={$paymentToken}";
     }
@@ -161,5 +183,26 @@ class PaymobService
             'payment_token'   => $paymentToken,
             'iframe_url'      => "https://accept.paymob.com/api/acceptance/iframes/{$this->iframeId}?payment_token={$paymentToken}",
         ];
+    }
+
+    /**
+     * Verify Paymob callback HMAC signature
+     */
+    public function isValidCallback(array $data): bool
+    {
+        $secret = config('services.paymob.hmac_secret');
+
+        // Without a secret or a signature, nothing can be trusted
+        if (empty($secret) || ! is_string($data['hmac'] ?? null)) {
+            return false;
+        }
+
+        $connected = '';
+        foreach (self::HMAC_KEYS as $key) {
+            $value = $data[$key] ?? '';
+            $connected .= is_scalar($value) ? $value : ''; // ignore arrays sent by a stranger
+        }
+
+        return hash_equals(hash_hmac('sha512', $connected, $secret), $data['hmac']);
     }
 }
