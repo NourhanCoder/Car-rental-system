@@ -24,10 +24,16 @@ class PaymentController extends Controller
     public function checkout(Request $request, Booking $booking)
     {
         Gate::authorize('pay', $booking);
-        
+
         // Only pending bookings can be paid
     if (! $booking->isPayable()) {
         return redirect()->route('listingcars')->with('error', 'This booking can no longer be paid.');
+    }
+
+       //for checking the required user's info
+    if (! $request->user()->hasBillingProfile()) {
+        return redirect()->route('profile.edit')
+        ->with('error', 'Please complete your name and phone before paying.');
     }
         $iframeUrl = $this->paymobService->checkout($booking);
 

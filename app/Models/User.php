@@ -72,6 +72,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(Testimonial::class);
     }
+
+    public function hasBillingProfile(): bool
+    {
+        return filled($this->phone) && filled($this->full_name);
+    }
     
 
     /**
