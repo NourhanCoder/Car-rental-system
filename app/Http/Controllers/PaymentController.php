@@ -22,9 +22,9 @@ class PaymentController extends Controller
     //Execute the three steps (Auth -> Order -> Payment Key).
     public function checkout(Request $request, Booking $booking)
     {
-        // Prevent payment access if reservation is fully booked or already paid
-    if ($booking->status === 'paid') {
-        return redirect()->route('listingcars')->with('error', 'This booking is already paid.');
+        // Only pending bookings can be paid
+    if (! $booking->isPayable()) {
+        return redirect()->route('listingcars')->with('error', 'This booking can no longer be paid.');
     }
         $iframeUrl = $this->paymobService->checkout($booking);
 
