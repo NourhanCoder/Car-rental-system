@@ -9,6 +9,7 @@ use App\Services\PaymobService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -66,11 +67,17 @@ class PaymentController extends Controller
 
         if ($existingPayment) {
             return $existingPayment->status === 'success'
-            ? redirect()->route('listingcars')->with('success', 'This payment was already recorded.')
-            : redirect()->route('listingcars')->with('error', 'This payment attempt failed.');
+                ? redirect()->route('listingcars')->with('success', 'This payment was already recorded.')
+                : redirect()->route('listingcars')->with('error', 'This payment attempt failed.');
         }
 
         if ($success === 'true') {
+            //reject payments whose amount does not match the booking total
+            if ((int) $amountCents !== $this->paymobService->calculateAmountInCents($booking)) {
+                Log::warning("Paid amount mismatch for booking {$booking->id}.", $request->query());
+                return redirect()->route('listingcars')
+                    ->with('error', 'Paid amount does not match the booking total. Please contact support.');
+            }
 
             $booking->update([
                 'status' => BookingStatus::CONFIRMED->value,

@@ -49,7 +49,7 @@ class PaymobService
     /**
      * Convert booking total price to amount in cents (EGP)
      */
-    private function calculateAmountInCents(Booking $booking): int
+    public function calculateAmountInCents(Booking $booking): int
     {
         $totalPriceInEgp = $booking->total_price * $this->exchangeRate;
 

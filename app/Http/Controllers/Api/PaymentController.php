@@ -11,6 +11,7 @@ use App\Traits\ApiResponse;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -85,11 +86,16 @@ class PaymentController extends Controller
 
         if ($existingPayment) {
             return $existingPayment->status === 'success'
-            ? $this->successResponse(null, 'Payment already recorded.')
-            : $this->errorResponse('Payment failed.', 400);
+                ? $this->successResponse(null, 'Payment already recorded.')
+                : $this->errorResponse('Payment failed.', 400);
         }
 
         if ($success === 'true') {
+            //reject payments whose amount does not match the booking total
+            if ((int) $amountCents !== $this->paymobService->calculateAmountInCents($booking)) {
+                Log::warning("Paid amount mismatch for booking {$booking->id}.", $request->query());
+                return $this->errorResponse('Paid amount does not match the booking total.', 400);
+            }
             $booking->update([
                 'status' => BookingStatus::CONFIRMED->value,
             ]);
