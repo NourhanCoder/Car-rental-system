@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\BookingStatus;
+use App\Exceptions\PaymentCallbackException;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\Payment;
+use App\Services\PaymentService;
 use App\Services\PaymobService;
 use App\Traits\ApiResponse;
 use Exception;
@@ -18,10 +18,12 @@ class PaymentController extends Controller
     use ApiResponse;
 
     protected PaymobService $paymobService;
+    protected PaymentService $paymentService;
 
-    public function __construct(PaymobService $paymobService)
+    public function __construct(PaymobService $paymobService, PaymentService $paymentService)
     {
         $this->paymobService = $paymobService;
+        $this->paymentService = $paymentService;
     }
 
     /**
@@ -63,72 +65,21 @@ class PaymentController extends Controller
      */
     public function callback(Request $request): JsonResponse
     {
-        if (! $this->paymobService->isValidCallback($request->query())) {
-            return $this->errorResponse('Untrusted operation (HMAC Mismatch).', 400);
+        try {
+            $payment = $this->paymentService->handleCallback($request->query());
+        } catch (PaymentCallbackException $e) {
+            // the exception carries the message and the HTTP code (400 or 404)
+            return $this->errorResponse($e->getMessage(), $e->getCode());
         }
 
-        // Extract key request data
-        $success          = $request->query('success');
-        $transactionId    = $request->query('id');
-        $amountCents      = $request->query('amount_cents');
+        if ($payment->status === 'success') {
+            // wasRecentlyCreated is true only when this request created the payment
+            $message = $payment->wasRecentlyCreated
+                ? 'Payment completed and booking confirmed successfully.'
+                : 'Payment already recorded.';
 
-        // "order" is covered by the signature, so it cannot be changed in the URL
-        $paymobOrderId = $request->query('order');
-
-        $booking = filled($paymobOrderId)
-            ? Booking::where('paymob_order_id', $paymobOrderId)->first() : null;
-
-        if (!$booking) {
-            return $this->errorResponse('Booking not found.', 404);
+            return $this->successResponse(null, $message);
         }
-
-        $existingPayment = Payment::where('transaction_id', $transactionId)->first();
-
-        if ($existingPayment) {
-            return $existingPayment->status === 'success'
-                ? $this->successResponse(null, 'Payment already recorded.')
-                : $this->errorResponse('Payment failed.', 400);
-        }
-
-        if ($success === 'true') {
-            //reject payments whose amount does not match the booking total
-            if ((int) $amountCents !== $this->paymobService->calculateAmountInCents($booking)) {
-                Log::warning("Paid amount mismatch for booking {$booking->id}.", $request->query());
-                return $this->errorResponse('Paid amount does not match the booking total.', 400);
-            }
-            $booking->update([
-                'status' => BookingStatus::CONFIRMED->value,
-            ]);
-
-            Payment::create([
-                'booking_id'      => $booking->id,
-                'user_id'         => $booking->user_id,
-                'transaction_id'  => $transactionId,
-                'payment_gateway' => 'paymob',
-                'amount'          => $amountCents / 100,
-                'payment_type'    => 'card',
-                'status'          => 'success',
-                'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
-            ]);
-
-            return $this->successResponse(null, 'Payment completed and booking confirmed successfully.');
-        }
-
-        // Handle payment failure
-        $booking->update([
-            'status' => BookingStatus::CANCELLED->value,
-        ]);
-
-        Payment::create([
-            'booking_id'      => $booking->id,
-            'user_id'         => $booking->user_id,
-            'transaction_id'  => $transactionId,
-            'payment_gateway' => 'paymob',
-            'amount'          => $amountCents / 100,
-            'payment_type'    => 'card',
-            'status'          => 'failed',
-            'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
-        ]);
 
         return $this->errorResponse('Payment failed.', 400);
     }
