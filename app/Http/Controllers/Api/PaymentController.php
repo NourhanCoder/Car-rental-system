@@ -102,7 +102,7 @@ class PaymentController extends Controller
                 'amount'          => $amountCents / 100,
                 'payment_type'    => 'card',
                 'status'          => 'success',
-                'payload'         => json_encode($request->all()),
+                'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
             ]);
 
             return $this->successResponse(null, 'Payment completed and booking confirmed successfully.');
@@ -121,7 +121,7 @@ class PaymentController extends Controller
             'amount'          => $amountCents / 100,
             'payment_type'    => 'card',
             'status'          => 'failed',
-            'payload'         => json_encode($request->all()),
+            'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
         ]);
 
         return $this->errorResponse('Payment failed.', 400);

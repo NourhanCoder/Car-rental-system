@@ -85,7 +85,7 @@ class PaymentController extends Controller
                 'amount'          => $amountCents / 100,
                 'payment_type'    => 'card',
                 'status'          => 'success',
-                'payload'         => json_encode($request->all()), // Save the full response in the payload column to simplify auditing or troubleshooting issues later
+                'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
             ]);
 
             return redirect()->route('listingcars')->with('success', 'Payment completed and reservation confirmed successfully!');
@@ -104,7 +104,7 @@ class PaymentController extends Controller
             'amount'          => $amountCents / 100,
             'payment_type'    => 'card',
             'status'          => 'failed',
-            'payload'         => json_encode($request->all()),
+            'payload'         => $request->all(), // the model's "array" cast converts it to JSON by itself
         ]);
 
         return redirect()->route('listingcars')->with('error', 'Payment failed, please try again.');
