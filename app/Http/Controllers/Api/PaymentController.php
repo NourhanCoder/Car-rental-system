@@ -68,12 +68,14 @@ class PaymentController extends Controller
 
         // Extract key request data
         $success          = $request->query('success');
-        $merchantOrderId  = $request->query('merchant_order_id');
         $transactionId    = $request->query('id');
         $amountCents      = $request->query('amount_cents');
 
-        // Find booking by order ID
-        $booking = Booking::find($merchantOrderId);
+        // "order" is covered by the signature, so it cannot be changed in the URL
+        $paymobOrderId = $request->query('order');
+
+        $booking = filled($paymobOrderId)
+            ? Booking::where('paymob_order_id', $paymobOrderId)->first() : null;
 
         if (!$booking) {
             return $this->errorResponse('Booking not found.', 404);

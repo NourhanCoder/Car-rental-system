@@ -49,11 +49,14 @@ class PaymentController extends Controller
 
         // 5. Handle payment result (success or failure)
         $success = $request->query('success');
-        $merchantOrderId = $request->query('merchant_order_id');
         $transactionId = $request->query('id');
         $amountCents = $request->query('amount_cents');
 
-        $booking = Booking::find($merchantOrderId);
+        // "order" is covered by the signature, so it cannot be changed in the URL
+        $paymobOrderId = $request->query('order');
+
+        $booking = filled($paymobOrderId)
+            ? Booking::where('paymob_order_id', $paymobOrderId)->first() : null;
 
         if (!$booking) {
             return redirect()->route('listingcars')->with('error', 'Booking not found.');
