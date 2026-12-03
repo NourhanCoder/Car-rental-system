@@ -81,6 +81,14 @@ class PaymentController extends Controller
             return $this->errorResponse('Booking not found.', 404);
         }
 
+        $existingPayment = Payment::where('transaction_id', $transactionId)->first();
+
+        if ($existingPayment) {
+            return $existingPayment->status === 'success'
+            ? $this->successResponse(null, 'Payment already recorded.')
+            : $this->errorResponse('Payment failed.', 400);
+        }
+
         if ($success === 'true') {
             $booking->update([
                 'status' => BookingStatus::CONFIRMED->value,

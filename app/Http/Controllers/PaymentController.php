@@ -62,6 +62,14 @@ class PaymentController extends Controller
             return redirect()->route('listingcars')->with('error', 'Booking not found.');
         }
 
+        $existingPayment = Payment::where('transaction_id', $transactionId)->first();
+
+        if ($existingPayment) {
+            return $existingPayment->status === 'success'
+            ? redirect()->route('listingcars')->with('success', 'This payment was already recorded.')
+            : redirect()->route('listingcars')->with('error', 'This payment attempt failed.');
+        }
+
         if ($success === 'true') {
 
             $booking->update([
