@@ -11,7 +11,6 @@ use App\Traits\ApiResponse;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
@@ -31,8 +30,10 @@ class PaymentController extends Controller
      */
     public function pay(Request $request, Booking $booking): JsonResponse
     {
-        // 1. Authorization check
-        if ($booking->user_id !== $request->user()->id) {
+        $user = $request->user();
+
+        // 1. Only the owner can pay
+        if ($user->cannot('pay', $booking)) {
             return $this->errorResponse('Unauthorized access to this booking.', 403);
         }
 
@@ -41,10 +42,9 @@ class PaymentController extends Controller
             return $this->errorResponse('This booking can no longer be paid.', 400);
         }
 
-        // 3. Ensure User Billing Profile is Complete
-        $user = $request->user();
-        if (empty($user->phone) || empty($user->full_name)) {
-            return $this->errorResponse('Please complete your neccessary profile data before proceeding to payment.', 422);
+        // 3. The billing profile must be complete
+        if (! $user->hasBillingProfile()) {
+            return $this->errorResponse('Please complete your phone and name before proceeding to payment.', 422);
         }
 
         try {
