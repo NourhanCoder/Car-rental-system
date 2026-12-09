@@ -22,7 +22,7 @@ class Payment extends Model
     {
         return [
             'amount' => 'decimal:2',
-            'payload' => 'array', // تحويل تلقائي للـ JSON
+            'payload' => 'array', // converts it to JSON
         ];
     }
 

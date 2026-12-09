@@ -46,4 +46,9 @@ class Booking extends Model
     {
         return $this->hasOne(Payment::class);
     }
+
+    public function isPayable(): bool
+    {
+        return $this->status === BookingStatus::PENDING;
+    }
 }
