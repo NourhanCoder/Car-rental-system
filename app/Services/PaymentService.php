@@ -60,10 +60,11 @@ class PaymentService
                 throw new PaymentCallbackException('Paid amount does not match the booking total.', 400);
             }
 
-            // 5. Update the booking, then record the payment
-            $booking->update([
-                'status' => $isSuccess ? BookingStatus::CONFIRMED : BookingStatus::CANCELLED,
-            ]);
+            // 5. A failed payment does not cancel the booking: the customer can try again,
+           // and the scheduled command cancels it if it stays unpaid
+            if ($isSuccess) {
+                $booking->update(['status' => BookingStatus::CONFIRMED]);
+            }
 
             return Payment::create([
                 'booking_id'      => $booking->id,
