@@ -63,7 +63,13 @@ class PaymentService
             // 5. A failed payment does not cancel the booking: the customer can try again,
            // and the scheduled command cancels it if it stays unpaid
             if ($isSuccess) {
-                $booking->update(['status' => BookingStatus::CONFIRMED]);
+                if ($booking->isPayable()) {
+                   $booking->update(['status' => BookingStatus::CONFIRMED]);
+                } else {
+                    // The money arrived but the booking cannot be confirmed (expired or already confirmed)
+                    Log::warning("Payment {$transactionId} succeeded but booking {$booking->id} is {$booking->status->value}: needs a manual review or refund.");
+                }
+                
             }
 
             return Payment::create([
