@@ -36,6 +36,9 @@ class BookingService
             // 1. Lock the car to prevent booking conflicts (Pessimistic Locking)
             $car = Car::lockForUpdate()->findOrFail($data['car_id']);
 
+            if (! $car->is_active) {
+                throw new CarNotAvailableException('Sorry, this car is not available for booking.');
+            }
 
             $pendingStatus   = BookingStatus::PENDING->value;
             $confirmedStatus = BookingStatus::CONFIRMED->value;
