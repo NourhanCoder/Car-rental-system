@@ -185,25 +185,54 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // التواريخ المحجوزة القادمة من الـ Controller
-            const bookedRanges = @json($bookedDates ?? []);
+    document.addEventListener('DOMContentLoaded', function() {
+        //booked dates come form Controller
+        const bookedRanges = @json($bookedDates ?? []);
 
-            const disableConfig = bookedRanges.map(range => ({
-                from: range.from,
-                to: range.to
-            }));
+        const disableConfig = bookedRanges.map(range => ({
+            from: range.from,
+            to: range.to
+        }));
 
-            const flatpickrOptions = {
-                minDate: "today",
-                dateFormat: "Y-m-d",
-                disable: disableConfig,
-                position: "above",
-            };
+        const baseOptions = {
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            disable: disableConfig,
+            position: "above",
+        };
 
-            flatpickr("#start_date", flatpickrOptions);
-            flatpickr("#end_date", flatpickrOptions);
+        const endPicker = flatpickr("#end_date", baseOptions);
+
+        // Limits the drop-off calendar according to the chosen pick-up date
+        function limitDropOff(selectedDates, startStr) {
+            if (selectedDates.length === 0) {
+                return;
+            }
+
+            // The drop-off must be at least one day after the pick-up
+            const minDrop = new Date(selectedDates[0]);
+            minDrop.setDate(minDrop.getDate() + 1);
+            endPicker.set('minDate', minDrop);
+
+            // The drop-off cannot reach the next booked period
+            const nextBooked = bookedRanges
+                .map(range => range.from)
+                .filter(from => from > startStr)
+                .sort()[0];
+            endPicker.set('maxDate', nextBooked || null);
+        }
+
+        const startPicker = flatpickr("#start_date", {
+            ...baseOptions,
+            onChange: function(selectedDates, startStr) {
+                endPicker.clear(); // the old drop-off may not be valid anymore
+                limitDropOff(selectedDates, startStr);
+            },
         });
-    </script>
+
+        // The page may open with a saved pick-up date (after a validation error)
+        limitDropOff(startPicker.selectedDates, startPicker.input.value);
+    });
+</script>
 
 @endsection
