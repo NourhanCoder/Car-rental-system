@@ -6,8 +6,8 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Car;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Support\Facades\DB;
+use App\Exceptions\CarNotAvailableException;
 
 class BookingService
 {
@@ -55,7 +55,7 @@ class BookingService
                 ->exists();
 
             if ($hasConflict) {
-                throw new Exception('Sorry, this car is already booked for the selected dates.');
+                throw new CarNotAvailableException('Sorry, this car is already booked for the selected dates.');
             }
 
             //3. Calculate total price
