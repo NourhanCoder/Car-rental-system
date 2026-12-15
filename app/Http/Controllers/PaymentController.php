@@ -70,6 +70,13 @@ class PaymentController extends Controller
             ? 'Payment failed, please try again.'
             : 'This payment attempt failed.';
 
-        return redirect()->route('listingcars')->with('error', $message);
+        $redirect = redirect()->route('listingcars')->with('error', $message);
+
+        // The booking is still pending, so the customer can try to pay again
+        if ($payment->booking->isPayable()) {
+            $redirect->with('retry_url', route('payment.checkout', $payment->booking));
+        }
+
+        return $redirect;
     }
 }
