@@ -53,6 +53,12 @@ class PaymentController extends Controller
 
         // wasRecentlyCreated is true only when this request created the payment
         if ($payment->status === 'success') {
+            // Money arrived but the booking could not be confirmed (it expired before the payment)
+            if (! $payment->booking->isConfirmed()) {
+                return redirect()->route('listingcars')
+                    ->with('error', 'Your payment was received, but the booking could not be confirmed. Please contact support.');
+            }
+            // wasRecentlyCreated is true only when this request created the payment
             $message = $payment->wasRecentlyCreated
                 ? 'Payment completed and reservation confirmed successfully!'
                 : 'This payment was already recorded.';

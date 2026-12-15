@@ -73,6 +73,9 @@ class PaymentController extends Controller
         }
 
         if ($payment->status === 'success') {
+            if (! $payment->booking->isConfirmed()) {
+                 return $this->errorResponse('Payment received, but the booking could not be confirmed. Please contact support.', 409);
+            }
             // wasRecentlyCreated is true only when this request created the payment
             $message = $payment->wasRecentlyCreated
                 ? 'Payment completed and booking confirmed successfully.'
