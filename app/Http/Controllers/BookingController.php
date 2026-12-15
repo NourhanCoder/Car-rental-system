@@ -5,8 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingRequest;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-
+use App\Exceptions\CarNotAvailableException;
 class BookingController extends Controller
 {
     //Dependency Injection
@@ -25,7 +24,12 @@ class BookingController extends Controller
         $data['user_id'] = $request->user()->id;
 
         // 2. Call the service to validate and create the booking
-        $booking = $this->bookingService->createBooking($data);
+        try {
+            $booking = $this->bookingService->createBooking($data);
+        } catch (CarNotAvailableException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        
 
         // 3. Redirect to the payment page and pass the booking ID
         return redirect()->route('payment.checkout', $booking);

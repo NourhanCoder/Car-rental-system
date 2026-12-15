@@ -6,8 +6,8 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Car;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Support\Facades\DB;
+use App\Exceptions\CarNotAvailableException;
 
 class BookingService
 {
@@ -36,6 +36,9 @@ class BookingService
             // 1. Lock the car to prevent booking conflicts (Pessimistic Locking)
             $car = Car::lockForUpdate()->findOrFail($data['car_id']);
 
+            if (! $car->is_active) {
+                throw new CarNotAvailableException('Sorry, this car is not available for booking.');
+            }
 
             $pendingStatus   = BookingStatus::PENDING->value;
             $confirmedStatus = BookingStatus::CONFIRMED->value;
@@ -55,7 +58,7 @@ class BookingService
                 ->exists();
 
             if ($hasConflict) {
-                throw new Exception('Sorry, this car is already booked for the selected dates.');
+                throw new CarNotAvailableException('Sorry, this car is already booked for the selected dates.');
             }
 
             //3. Calculate total price

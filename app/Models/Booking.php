@@ -51,4 +51,9 @@ class Booking extends Model
     {
         return $this->status === BookingStatus::PENDING;
     }
+
+    public function isConfirmed(): bool
+    {
+        return $this->status === BookingStatus::CONFIRMED;
+    }
 }
