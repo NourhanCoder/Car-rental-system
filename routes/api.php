@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\PaymentController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,15 +14,15 @@ use Illuminate\Support\Facades\Route;
 | Public Routes 
 |--------------------------------------------------------------------------
 */
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::get('/home', [HomeController::class, 'index']);
 Route::get('/cars', [CarController::class, 'index']);
 Route::get('/cars/{car}', [CarController::class, 'show']);
 // Paymob Callback (Public Endpoint for Paymob server)
 Route::match(['get', 'post'], '/payments/paymob/callback', [PaymentController::class, 'callback']);
-Route::post('/contact', [ContactController::class, 'store']);
-Route::post('/chatbot/message', [ChatbotController::class, 'message']);
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middleware('throttle:10,1');
 
 
 /*
