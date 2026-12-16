@@ -30,7 +30,7 @@ Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middlewa
 | Protected Routes (User)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth:sanctum')->group(function (){
+Route::middleware(['auth:sanctum', 'active'])->group(function (){
     Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/bookings', [BookingController::class, 'store']);
