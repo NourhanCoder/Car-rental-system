@@ -7,9 +7,8 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Services\BookingService;
 use App\Traits\ApiResponse;
-use Exception;
 use Illuminate\Http\JsonResponse;
-// use Illuminate\Http\Request;
+use App\Exceptions\CarNotAvailableException;
 
 class BookingController extends Controller
 {
@@ -35,7 +34,7 @@ class BookingController extends Controller
                 'Booking created successfully. Proceed to payment.',
                 201
             );
-        } catch (Exception $e){
+        } catch (CarNotAvailableException $e){
             return $this->errorResponse($e->getMessage(), 422);
         }
     }

@@ -55,8 +55,9 @@ class PaymentController extends Controller
                 'Payment link generated successfully.'
             );
         } catch (Exception $e) {
+            report($e); // the real error is written in storage/logs/laravel.log
             // Return a 500 error if any issue occurs while connecting to Paymob
-            return $this->errorResponse($e->getMessage(), 500);
+            return $this->errorResponse('Could not start the payment. Please try again later.', 500);
         }
     }
 
