@@ -55,8 +55,8 @@ Route::get('/about', function () {
 Route::middleware(['auth', 'active','admin'])->prefix('admin')->name('admin.')->group(function (){
     Route::resource('users', UserController::class);
     Route::resource('categories', CategoryController::class);
-    Route::resource('cars', CarController::class);
-    Route::resource('testimonials', TestimonialController::class);
+    Route::resource('cars', AdminCarController::class);
+    Route::resource('testimonials', AdminTestimonialController::class);
     Route::resource('contacts', AdminContactController::class)->only(['index', 'show', 'destroy']);
 });
 

@@ -51,6 +51,9 @@ class Chatbot extends Component
             return;
         }
 
+        // The same limit as the API (1000 characters)
+        $this->validate(['userMessage' => ['max:1000']]);
+
         // 1. Add the user's message
         $this->messages[] = [
             'sender' => 'user',

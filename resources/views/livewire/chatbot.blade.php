@@ -51,9 +51,12 @@
 
             <!-- Footer (Input Area) -->
             <div class="card-footer bg-white border-top-0 p-2">
+                @error('userMessage')
+                 <small class="text-danger d-block mt-1">{{ $message }}</small>
+                @enderror
                 <form wire:submit.prevent="sendMessage">
                     <div class="input-group">
-                        <input type="text" wire:model="userMessage" dir="auto"
+                        <input type="text" wire:model="userMessage" maxlength="1000" dir="auto"
                             class="form-control form-control-sm border-right-0"
                             placeholder="Write your question here..." style="font-size: 14px;">
                         <div class="input-group-append">
