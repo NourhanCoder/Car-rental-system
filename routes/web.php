@@ -23,10 +23,10 @@ use Illuminate\Support\Facades\Route;
 // User Routes
 // ==========================================
 Route::get('/dashboard', DashboardController::class)
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'active'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -52,7 +52,7 @@ Route::get('/about', function () {
 // ==========================================
 // Admin Routes
 // ==========================================
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (){
+Route::middleware(['auth', 'active','admin'])->prefix('admin')->name('admin.')->group(function (){
     Route::resource('users', UserController::class);
     Route::resource('categories', CategoryController::class);
     Route::resource('cars', CarController::class);
