@@ -25,6 +25,9 @@
 
             <!-- Body (Messages Area) -->
             <div class="card-body overflow-auto p-3 bg-light" style="height: 350px;">
+                <small class="text-muted d-block text-center mb-3">
+                   This chat is temporary: only the latest 50 messages are kept, and it may be cleared when you log out or after a while.
+                </small>
                 @foreach ($messages as $msg)
                     <div class="d-flex mb-3 {{ $msg['sender'] === 'user' ? 'justify-content-end' : 'justify-content-start' }}">
                         <div class="p-3 rounded shadow-sm border {{ $msg['sender'] === 'user' ? 'bg-primary text-white' : 'bg-white text-dark' }}"
@@ -51,9 +54,12 @@
 
             <!-- Footer (Input Area) -->
             <div class="card-footer bg-white border-top-0 p-2">
+                @error('userMessage')
+                 <small class="text-danger d-block mt-1">{{ $message }}</small>
+                @enderror
                 <form wire:submit.prevent="sendMessage">
                     <div class="input-group">
-                        <input type="text" wire:model="userMessage" dir="auto"
+                        <input type="text" wire:model="userMessage" maxlength="1000" dir="auto"
                             class="form-control form-control-sm border-right-0"
                             placeholder="Write your question here..." style="font-size: 14px;">
                         <div class="input-group-append">
