@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Services\ChatbotService;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Auth;
 
 class Chatbot extends Component
 {
@@ -56,7 +57,7 @@ class Chatbot extends Component
         $this->validate(['userMessage' => ['max:1000']]);
 
         // At most 10 messages per minute for each user (or each visitor's IP)
-        $key = 'chatbot:' . (auth()->id() ?? request()->ip());
+        $key = 'chatbot:' . (Auth::id() ?? request()->ip());
 
         if (RateLimiter::tooManyAttempts($key, 10)) {
             $this->addError('userMessage', 'You are sending messages too fast. Please wait a moment.');
@@ -82,6 +83,9 @@ class Chatbot extends Component
             'sender' => 'bot',
             'text' => $aiResponse
         ];
+
+        // Keep only the last 50 messages so the session and the page do not grow forever
+        $this->messages = array_slice($this->messages, -50);
 
         // 4. Save updated conversation to session
         session()->put('chatbot_messages', $this->messages);
