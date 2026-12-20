@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Car;
 use Illuminate\Database\Eloquent\Collection;
+use App\Exceptions\DeletionNotAllowedException;
 
 class CarService
 {
@@ -99,9 +100,16 @@ class CarService
 
     public function deleteCar(Car $car): bool
     {
+        if ($car->bookings()->exists()) {
+            throw new DeletionNotAllowedException(
+                'This car has bookings, so it cannot be deleted. Deactivate it instead to hide it from the website.'
+            );
+        }
+
         if ($car->image) {
             $this->imageUploadService->deleteImage($car->image);
         }
+        
         return $car->delete();
     }
 }
