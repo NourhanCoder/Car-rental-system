@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\CarStatus;
+use Illuminate\Validation\Rule;
 
 class StoreCarRequest extends FormRequest
 {
@@ -33,7 +35,7 @@ class StoreCarRequest extends FormRequest
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
             'image'          => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'is_active'      => ['nullable', 'boolean', 'prohibited_if:status,maintenance'],
-            'status'         => ['required', 'string', 'in:available,rented,maintenance'],
+            'status'         => ['required', Rule::enum(CarStatus::class)],
         ];
     }
 

@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\CarStatus;
+use Illuminate\Validation\Rule;
 
 class UpdateCarRequest extends FormRequest
 {
@@ -33,7 +35,7 @@ class UpdateCarRequest extends FormRequest
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'], //to make sure it less than the current price
             'image'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'is_active'      => ['nullable', 'boolean', 'prohibited_if:status,maintenance'],
-            'status'         => ['required', 'string', 'in:available,rented,maintenance'],
+            'status'         => ['required', Rule::enum(CarStatus::class)],
         ];
     }
 

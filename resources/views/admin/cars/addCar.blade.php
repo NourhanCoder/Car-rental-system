@@ -143,13 +143,11 @@
                                             id="status">
                                             <option value="">Select Status</option>
                                             <option value="available"
-                                                {{ old('status', $car->status ?? '') == 'available' ? 'selected' : '' }}>
+                                                {{ old('status') == 'available' ? 'selected' : '' }}>
                                                 Available</option>
-                                            <option value="rented"
-                                                {{ old('status', $car->status ?? '') == 'rented' ? 'selected' : '' }}>
-                                                Rented</option>
+                                            
                                             <option value="maintenance"
-                                                {{ old('status', $car->status ?? '') == 'maintenance' ? 'selected' : '' }}>
+                                                {{ old('status') == 'maintenance' ? 'selected' : '' }}>
                                                 Maintenance</option>
                                         </select>
                                         @error('status')

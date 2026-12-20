@@ -155,9 +155,7 @@
                                             <option value="available"
                                                 {{ old('status', $car->status?->value) == 'available' ? 'selected' : '' }}>
                                                 Available</option>
-                                            <option value="rented"
-                                                {{ old('status', $car->status?->value) == 'rented' ? 'selected' : '' }}>
-                                                Rented</option>
+                                            
                                             <option value="maintenance"
                                                 {{ old('status', $car->status?->value) == 'maintenance' ? 'selected' : '' }}>
                                                 Maintenance</option>
