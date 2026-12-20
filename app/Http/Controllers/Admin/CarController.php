@@ -9,6 +9,7 @@ use App\Models\Car;
 use App\Services\CarService;
 use App\Services\CategoryService;
 use Illuminate\Http\Request;
+use App\Exceptions\DeletionNotAllowedException;
 
 class CarController extends Controller
 {
@@ -56,7 +57,12 @@ class CarController extends Controller
 
     public function destroy(Car $car)
     {
-        $this->carService->deleteCar($car);
+        try {
+            $this->carService->deleteCar($car);
+        } catch (DeletionNotAllowedException $e) {
+            return redirect()->route('admin.cars.index')->with('error', $e->getMessage());
+        }
+        
         return redirect()->route('admin.cars.index')
         ->with('success', 'Car deleted successfully!');
     }

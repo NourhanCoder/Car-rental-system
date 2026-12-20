@@ -8,9 +8,22 @@
         <div class="">
             <div class="page-title">
                 <div class="title_left">
+                    <!-- Flash Messages (Payment Alerts) -->
                     @if (session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            {{ session('success') }}
+                        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                            <strong>Success!</strong> {{ session('success') }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                            <strong>Error!</strong> {{ session('error') }}
+                            @if (session('retry_url'))
+                                <a href="{{ session('retry_url') }}" class="btn btn-sm btn-primary ml-3">Try again</a>
+                            @endif
                             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
@@ -65,6 +78,7 @@
                                                     <th>Category</th>
                                                     <th>Price</th>
                                                     <th>Active</th>
+                                                    <th>Status</th>
                                                     <th>Edit</th>
                                                     <th>Delete</th>
                                                 </tr>
@@ -82,6 +96,15 @@
                                                                 <span class="badge badge-success">Yes</span>
                                                             @else
                                                                 <span class="badge badge-danger">No</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if ($car->status === \App\Enums\CarStatus::MAINTENANCE)
+                                                                <span class="badge badge-warning">Maintenance</span>
+                                                            @elseif ($car->is_rented_now)
+                                                                <span class="badge badge-info">Rented now</span>
+                                                            @else
+                                                                <span class="badge badge-success">Available</span>
                                                             @endif
                                                         </td>
                                                         <td>
@@ -104,9 +127,9 @@
                                                             </form>
                                                         </td>
                                                     </tr>
-                                                      @empty
+                                                @empty
                                                     <tr>
-                                                        <td colspan="6" class="text-center">No cars found.</td>
+                                                        <td colspan="7" class="text-center">No cars found.</td>
                                                     </tr>
                                                 @endforelse
 

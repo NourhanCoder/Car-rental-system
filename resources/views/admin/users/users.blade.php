@@ -65,8 +65,8 @@
                           <th>Name</th>
                           <th>Username</th>
                           <th>Email</th>
-                          <th>Active</th>
                           <th>Role</th>
+                          <th>Active</th>
                           <th>Edit</th>
                         </tr>
                       </thead>

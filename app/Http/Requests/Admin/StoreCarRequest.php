@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\CarStatus;
+use Illuminate\Validation\Rule;
 
 class StoreCarRequest extends FormRequest
 {
@@ -32,8 +34,15 @@ class StoreCarRequest extends FormRequest
             'price'          => ['required', 'numeric', 'min:0'],
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
             'image'          => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
-            'is_active'      => ['nullable', 'boolean'],
-            'status'         => ['required', 'string', 'in:available,rented,maintenance'],
+            'is_active'      => ['nullable', 'boolean', 'prohibited_if:status,maintenance'],
+            'status'         => ['required', Rule::enum(CarStatus::class)],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'is_active.prohibited_if' => 'A car under maintenance must be hidden from the website: uncheck "Active".',
         ];
     }
 }

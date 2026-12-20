@@ -8,14 +8,28 @@
           <div class="">
             <div class="page-title">
               <div class="title_left">
-                   @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-@endif
+    
+  <!-- Flash Messages (Payment Alerts) -->
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <strong>Success!</strong> {{ session('success') }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <strong>Error!</strong> {{ session('error') }}
+                    @if (session('retry_url'))
+                        <a href="{{ session('retry_url') }}" class="btn btn-sm btn-primary ml-3">Try again</a>
+                    @endif
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            @endif
                 <h3>Manage Categories</h3>
               </div>
 

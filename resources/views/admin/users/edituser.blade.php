@@ -117,6 +117,9 @@
 
                                         <input type="checkbox" name="is_active" value="1"
                                             {{ old('is_active', $user->is_active) ? 'checked' : '' }}>
+                                         @error('is_active')
+                                            <span class="text-danger fs-6">{{ $message }}</span>
+                                        @enderror
 
                                     </div>
                                 </div>

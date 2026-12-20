@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Car;
+use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Collection;
+use App\Exceptions\DeletionNotAllowedException;
 
 class CarService
 {
@@ -64,7 +66,14 @@ class CarService
      */
     public function getAllCars(): Collection
     {
-        return Car::with('category')->latest()->get();
+        return Car::with('category')
+        ->withExists(['bookings as is_rented_now' => function ($query) {
+            // A confirmed booking that covers today
+            $query->where('status', BookingStatus::CONFIRMED)
+            ->whereDate('pick_up_date', '<=', today())
+            ->whereDate('drop_off_date', '>=', today());
+        }])
+        ->latest()->get();
     }
 
 
@@ -99,9 +108,16 @@ class CarService
 
     public function deleteCar(Car $car): bool
     {
+        if ($car->bookings()->exists()) {
+            throw new DeletionNotAllowedException(
+                'This car has bookings, so it cannot be deleted. Deactivate it instead to hide it from the website.'
+            );
+        }
+
         if ($car->image) {
             $this->imageUploadService->deleteImage($car->image);
         }
+        
         return $car->delete();
     }
 }

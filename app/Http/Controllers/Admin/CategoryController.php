@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Services\CategoryService;
 use Illuminate\Http\Request;
+use App\Exceptions\DeletionNotAllowedException;
 
 class CategoryController extends Controller
 {
@@ -50,7 +51,12 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-       $this->categoryService->deleteCategory($category);
+        try {
+            $this->categoryService->deleteCategory($category);
+        } catch (DeletionNotAllowedException $e) {
+            return redirect()->route('admin.categories.index')->with('error', $e->getMessage());
+        }
+       
        return redirect()->route('admin.categories.index')
        ->with('success', 'Category deleted successfully!');
     }

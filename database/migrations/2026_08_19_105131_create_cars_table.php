@@ -23,7 +23,7 @@ return new class extends Migration
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->string('image');
             $table->boolean('is_active')->default(true);
-            $table->string('status')->default('available'); // available, rented, maintenance
+            $table->string('status')->default('available'); // available, maintenance
             $table->timestamps();
 
             $table->index(['category_id', 'is_active', 'status']); //for best search performance

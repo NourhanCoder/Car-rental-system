@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
+use App\Exceptions\DeletionNotAllowedException;
 
 
 class CategoryService
@@ -30,6 +31,12 @@ class CategoryService
 
     public function deleteCategory(Category $category): bool
     {
+        if ($category->cars()->exists()) {
+            throw new DeletionNotAllowedException(
+                'This category still has cars. Move or delete them first.'
+            );
+        }
+        
         return $category->delete();
     }
 }
