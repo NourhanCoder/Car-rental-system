@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\User;  
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -23,7 +25,8 @@ class UpdateUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        $userId = $this->route('user') instanceof \App\Models\User
+        
+        $userId = $this->route('user') instanceof User
             ? $this->route('user')->id : $this->route('user');
 
         return [
@@ -36,5 +39,25 @@ class UpdateUserRequest extends FormRequest
             'image'     => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $editedUser = $this->route('user');
+
+            // Only when the admin is editing his own account
+            if (! $editedUser instanceof User || ! $editedUser->is($this->user())) {
+                return;
+            }
+
+            if ((int) $this->input('is_admin') !== 1) {
+                $validator->errors()->add('is_admin', 'You cannot remove your own admin role.');
+            }
+
+            if (! $this->boolean('is_active')) {
+                $validator->errors()->add('is_active', 'You cannot deactivate your own account.');
+            }
+        });
     }
 }
