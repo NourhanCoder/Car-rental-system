@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Enums\PaymentStatus;
 
 class Payment extends Model
 {
@@ -23,6 +24,7 @@ class Payment extends Model
         return [
             'amount' => 'decimal:2',
             'payload' => 'array', // converts it to JSON
+            'status' => PaymentStatus::class,
         ];
     }
 
@@ -34,5 +36,10 @@ class Payment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function isSuccessful(): bool
+    {
+        return $this->status === PaymentStatus::SUCCESS;
     }
 }
