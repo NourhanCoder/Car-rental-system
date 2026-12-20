@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Auth\LoginRequest;
 use App\Http\Requests\Api\Auth\RegisterRequest;
+use App\Http\Resources\Api\UserResource;
 use App\Models\User;
 use App\Notifications\WelcomeNotification;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-// use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -36,16 +36,7 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return $this->successResponse([
-            'user' => [
-                'id'        => $user->id,
-                'full_name' => $user->full_name,
-                'user_name' => $user->user_name,
-                'email'     => $user->email,
-                'phone'     => $user->phone,
-                'address'   => $user->address,
-                'image'     => $user->image ? asset('storage/' . $user->image) : null,
-                'role'      => $user->is_admin ? 'admin' : 'user',
-            ],
+            'user'         => new UserResource($user),
             'access_token' => $token,
             'token_type'   => 'Bearer',
         ], 'User registered successfully.', 201);
@@ -68,20 +59,11 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return $this->successResponse([
-            'user' => [
-                'id' => $user->id,
-                'full_name' => $user->full_name,
-                'user_name' => $user->user_name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'address' => $user->address,
-                'image' => $user->image ? asset('storage/' . $user->image) : null,
-                'role' => $user->is_admin ? 'admin' : 'user',
-
-            ],
+            'user'         => new UserResource($user),
             'access_token' => $token,
-            'token_type' => 'Bearer',
+            'token_type'   => 'Bearer',
         ], 'Logged in successfully.');
+
     }
 
     /**
@@ -93,16 +75,7 @@ class AuthController extends Controller
         $user = $request->user();
 
         return $this->successResponse([
-            'user' => [
-                'id'        => $user->id,
-                'full_name' => $user->full_name,
-                'user_name' => $user->user_name,
-                'email'     => $user->email,
-                'phone'     => $user->phone,
-                'address'   => $user->address,
-                'image'     => $user->image ? asset('storage/' . $user->image) : null,
-                'role'      => $user->is_admin ? 'admin' : 'user',
-            ],
+            'user' => new UserResource($user),
         ], 'User profile retrieved successfully.');
     }
 
