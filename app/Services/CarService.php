@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Car;
+use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Collection;
 use App\Exceptions\DeletionNotAllowedException;
 
@@ -65,7 +66,14 @@ class CarService
      */
     public function getAllCars(): Collection
     {
-        return Car::with('category')->latest()->get();
+        return Car::with('category')
+        ->withExists(['bookings as is_rented_now' => function ($query) {
+            // A confirmed booking that covers today
+            $query->where('status', BookingStatus::CONFIRMED)
+            ->whereDate('pick_up_date', '<=', today())
+            ->whereDate('drop_off_date', '>=', today());
+        }])
+        ->latest()->get();
     }
 
 
