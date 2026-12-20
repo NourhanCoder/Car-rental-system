@@ -2,15 +2,10 @@
 
 namespace App\Http\Requests\Api\Auth;
 
+use App\Http\Requests\Api\ApiFormRequest;
 
-use App\Traits\ApiResponse;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
-
-class RegisterRequest extends FormRequest
+class RegisterRequest extends ApiFormRequest
 {
-    use ApiResponse;
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -36,11 +31,4 @@ class RegisterRequest extends FormRequest
         ];
     }
 
-    protected function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(
-            $this->errorResponse('Validation Errors', 422, $validator->errors())
-        );
-        
-    }
 }

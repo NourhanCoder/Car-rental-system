@@ -3,9 +3,8 @@
 namespace App\Http\Requests\Api;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class StoreChatbotMessageRequest extends FormRequest
+class StoreChatbotMessageRequest extends ApiFormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
