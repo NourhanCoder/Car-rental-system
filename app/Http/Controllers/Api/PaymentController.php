@@ -73,7 +73,7 @@ class PaymentController extends Controller
             return $this->errorResponse($e->getMessage(), $e->getCode());
         }
 
-        if ($payment->status === 'success') {
+        if ($payment->isSuccessful()) {
             if (! $payment->booking->isConfirmed()) {
                  return $this->errorResponse('Payment received, but the booking could not be confirmed. Please contact support.', 409);
             }

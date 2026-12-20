@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Enums\PaymentStatus;
 
 class PaymentService
 {
@@ -79,7 +80,7 @@ class PaymentService
                 'payment_gateway' => 'paymob',
                 'amount'          => $amountCents / 100,
                 'payment_type'    => 'card',
-                'status'          => $isSuccess ? 'success' : 'failed',
+                'status'          => $isSuccess ? PaymentStatus::SUCCESS : PaymentStatus::FAILED,
                 'payload'         => $data,
             ]);
         });

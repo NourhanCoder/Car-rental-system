@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('payment_gateway'); // Payment method (e.g. Stripe, Paymob, or cash)
             $table->decimal('amount', 10, 2); // Amount paid for this transaction
             $table->string('payment_type')->default('deposit'); // Payment type: deposit or full payment
-            $table->string('status')->default('pending'); // 'pending', 'successful', 'failed', 'refunded'
+            $table->string('status')->default('pending'); // 'pending', 'success', 'failed', 
             $table->json('payload')->nullable(); // Saves the webhook response for later use
             $table->timestamps();
 
