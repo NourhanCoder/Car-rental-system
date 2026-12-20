@@ -166,6 +166,9 @@
 
                                         </label>
                                     </div>
+                                    @error('is_active')
+                                        <span class="text-danger small">{{ $message }}</span>
+                                    @enderror
                                 </div>
                                 <div class="item form-group">
                                     <label class="col-form-label col-md-3 col-sm-3 label-align" for="image">Image <span

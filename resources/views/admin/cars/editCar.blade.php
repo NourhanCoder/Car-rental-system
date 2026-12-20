@@ -153,13 +153,13 @@
                                             id="status">
                                             <option value="">Select Status</option>
                                             <option value="available"
-                                                {{ old('status', $car->status ?? '') == 'available' ? 'selected' : '' }}>
+                                                {{ old('status', $car->status?->value) == 'available' ? 'selected' : '' }}>
                                                 Available</option>
                                             <option value="rented"
-                                                {{ old('status', $car->status ?? '') == 'rented' ? 'selected' : '' }}>
+                                                {{ old('status', $car->status?->value) == 'rented' ? 'selected' : '' }}>
                                                 Rented</option>
                                             <option value="maintenance"
-                                                {{ old('status', $car->status ?? '') == 'maintenance' ? 'selected' : '' }}>
+                                                {{ old('status', $car->status?->value) == 'maintenance' ? 'selected' : '' }}>
                                                 Maintenance</option>
                                         </select>
                                         @error('status')
@@ -178,6 +178,9 @@
                                                     {{ old('is_active', $car->is_active) ? 'checked' : '' }}>
                                             </label>
                                         </div>
+                                        @error('is_active')
+                                            <span class="text-danger small">{{ $message }}</span>
+                                        @enderror
                                     </div>
                                 </div>
 
