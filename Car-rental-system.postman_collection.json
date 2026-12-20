@@ -116,7 +116,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "5|EgsSOtWBXGV3qx3Z4hYs7OEhGWW3R3hQRd2348Dfa5cdd434",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]
@@ -261,7 +261,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "8|sZQaXKFr1yJ9L4EgfcPy7wCsUAebVyCifjTkJUiB4f0d8fb9",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]
@@ -304,7 +304,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "8|sZQaXKFr1yJ9L4EgfcPy7wCsUAebVyCifjTkJUiB4f0d8fb9",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]
